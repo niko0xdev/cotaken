@@ -7,7 +7,7 @@ VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$PLIS
 DIST_DIR="$ROOT_DIR/dist"
 STAGING_DIR="$DIST_DIR/staging"
 FORCE_ADHOC=false
-NOTARY_PROFILE=""
+NOTARY_PROFILE="${NOTARY_PROFILE:-}"
 SIGN_IDENTITY="${SIGN_IDENTITY:-}"
 
 while [[ $# -gt 0 ]]; do
@@ -190,6 +190,17 @@ build_dmg() {
     fi
     codesign --verify --deep --strict --verbose=2 "$app_dir"
 
+    if [[ "$FORCE_ADHOC" == false && -n "$NOTARY_PROFILE" ]]; then
+        local app_zip="$STAGING_DIR/Cotaken-$VERSION-$dist_arch-app.zip"
+        echo "==> Notarizing $app_dir (profile: $NOTARY_PROFILE)..."
+        ditto -c -k --keepParent "$app_dir" "$app_zip"
+        xcrun notarytool submit "$app_zip" --keychain-profile "$NOTARY_PROFILE" --wait
+        rm -f "$app_zip"
+        xcrun stapler staple "$app_dir"
+        xcrun stapler validate "$app_dir"
+        spctl --assess --type execute --verbose=4 "$app_dir"
+    fi
+
     ln -s /Applications "$dmg_root/Applications"
 
     echo "==> Creating $dmg_path..."
@@ -210,11 +221,12 @@ build_dmg() {
     fi
     codesign --verify --verbose=2 "$dmg_path"
 
-    if [[ -n "$NOTARY_PROFILE" ]]; then
+    if [[ "$FORCE_ADHOC" == false && -n "$NOTARY_PROFILE" ]]; then
         echo "==> Submitting $dmg_path for Apple notarization (profile: $NOTARY_PROFILE)..."
         xcrun notarytool submit "$dmg_path" --keychain-profile "$NOTARY_PROFILE" --wait
         xcrun stapler staple "$dmg_path"
         xcrun stapler validate "$dmg_path"
+        spctl --assess --type open --context context:primary-signature --verbose=4 "$dmg_path"
     fi
 }
 
