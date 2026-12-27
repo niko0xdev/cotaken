@@ -43,7 +43,7 @@ public enum AppTheme: String, Codable, CaseIterable, Identifiable, Sendable {
 
     public var displayName: String {
         switch self {
-        case .dark: return "Dark (Obsidian)"
+        case .dark: return "Dark"
         case .light: return "Light"
         case .system: return "System"
         }

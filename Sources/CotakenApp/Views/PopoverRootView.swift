@@ -33,7 +33,7 @@ struct PopoverRootView: View {
                 .frame(height: 1)
 
             ScrollView(.vertical, showsIndicators: false) {
-                VStack(spacing: 7) {
+                VStack(spacing: 10) {
                     if selectedTab == .quota {
                         let providers = visibleProviders
                         if providers.isEmpty {
@@ -85,7 +85,7 @@ struct PopoverRootView: View {
                         }
                     }
                 }
-                .padding(10)
+                .padding(12)
             }
             .frame(height: 480)
 
@@ -97,9 +97,9 @@ struct PopoverRootView: View {
         }
         .frame(width: 380)
         .background(palette.bgPopover)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .strokeBorder(palette.borderStrong, lineWidth: 1)
         )
         .foregroundStyle(palette.textPrimary)
@@ -110,10 +110,10 @@ struct PopoverRootView: View {
             HStack(spacing: 6) {
                 Image(systemName: "gauge.with.dots.needle.50percent")
                     .font(.system(size: 13.5, weight: .semibold))
-                    .foregroundStyle(palette.accentSky)
+                    .foregroundStyle(palette.accentText)
 
                 Text("Cotaken")
-                    .font(.system(size: 13.5, weight: .bold))
+                    .font(CotakenTypography.brandWordmark(size: 15))
                     .foregroundStyle(palette.textPrimary)
 
                 Text("\(store.liveCount)/\(store.enabledAccounts.count) live")
@@ -171,12 +171,17 @@ struct PopoverRootView: View {
 
             if selectedTab == .quota && store.activeProvidersInOrder.count > 1 {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 4) {
-                        filterPill(title: "All", provider: nil, accent: palette.accentSky)
+                    HStack(spacing: 3.5) {
+                        filterPill(title: "All", provider: nil, accent: palette.accent, onAccent: palette.onAccent)
                         ForEach(store.activeProvidersInOrder) { provider in
                             let count = store.enabledAccounts(for: provider).count
                             let title = count > 1 ? "\(provider.shortName) (\(count))" : provider.shortName
-                            filterPill(title: title, provider: provider, accent: Color(hex: provider.accentHex))
+                            filterPill(
+                                title: title,
+                                provider: provider,
+                                accent: palette.accent,
+                                onAccent: palette.onAccent
+                            )
                         }
                     }
                 }
@@ -188,22 +193,29 @@ struct PopoverRootView: View {
         .padding(.bottom, 8)
     }
 
-    private func filterPill(title: String, provider: ProviderID?, accent: Color) -> some View {
+    private func filterPill(title: String, provider: ProviderID?, accent: Color, onAccent: Color) -> some View {
         let isSelected = store.selectedProviderFilter == provider
         return Button {
             withAnimation(.easeInOut(duration: 0.15)) {
                 store.selectedProviderFilter = provider
             }
         } label: {
-            Text(title)
-                .font(.system(size: 9.5, weight: isSelected ? .semibold : .medium))
-                .foregroundStyle(isSelected ? .white : palette.textSecondary)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 3)
-                .background(
-                    Capsule().fill(isSelected ? accent : palette.bgPillInactive)
-                )
-                .contentShape(Capsule())
+            HStack(spacing: 3.5) {
+                if let provider, !isSelected {
+                    Circle()
+                        .fill(palette.providerAccent(for: provider))
+                        .frame(width: 4.5, height: 4.5)
+                }
+                Text(title)
+                    .font(.system(size: 9.2, weight: isSelected ? .semibold : .medium))
+                    .foregroundStyle(isSelected ? onAccent : palette.textSecondary)
+            }
+            .padding(.horizontal, 6.5)
+            .padding(.vertical, 3)
+            .background(
+                Capsule().fill(isSelected ? accent : palette.bgPillInactive)
+            )
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
     }

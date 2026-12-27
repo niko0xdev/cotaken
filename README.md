@@ -25,9 +25,9 @@ Track live quotas, reset countdowns, rotation state, and monthly renewals across
 
 - **Rotating Menu Bar (`Icon + Short %`)** — Auto-cycles through active accounts every 5s (`AGY#1 96%` → `CLD 82%` → `CDX 12%` → `OCG#1 100%` → `MMX 72%`). Switch between *Rotate Accounts*, *Most Critical*, *Best Available*, *Pinned Account*, or *Icon Only*. Hover for a full multi-account summary; right-click for quick actions (*Refresh All*, *Next Account*, *Settings*).
 - **True Multi-Account Support** — Add unlimited accounts per provider via the `+` button directly on every card and sidebar section (great for rotating multiple Google AI Pro AGY profiles, Codex Plus accounts, OpenCode Go profiles, or MiniMax plans).
-- **Minimalist Quota Cards** — Clean two-line quota bars with subtle status dots, semantic warning/critical colors, reset countdowns, and collapsible `+N more (100%)` disclosures. Click any account title to jump straight to its settings.
-- **Billing & Renewal Tracker** — Dedicated *Billing* tab summarizes total monthly spend (USD / VND) and sorts upcoming renewals chronologically.
-- **Obsidian Dark & Crisp Light Themes** — Follows Figma-synced tokens with a one-click toggle in the popover header.
+- **Minimalist Quota Cards & Tinted Provider Islands** — Borderless pastel-tinted cards give each provider instant visual separation on a pure white / charcoal canvas (zero nested borders), paired with color-coded `22×22` icon chips, color-dotted filter pills, two-line quota bars in 3 semantic status colors (green `<75%`, amber `75–89%`, red `≥90%`), reset countdowns, and collapsible `+N more (100%)` disclosures. Click any account title to jump straight to its settings.
+- **Billing & Renewal Tracker** — Dedicated *Billing* tab summarizes total monthly spend (USD / VND) and sorts upcoming renewals chronologically with flat hairline rows.
+- **Minimalist Light & Dark Themes** — Pure white (`#FFFFFF`) ChatGPT-inspired Light canvas and neutral charcoal (`#1C1C1C`) Dark mode with an editorial italic serif wordmark, hairline section dividers, and a one-click theme toggle.
 - **Local-First & Privacy-First** — Zero backend, zero telemetry, zero cloud sync. API keys and OAuth tokens are stored exclusively in your **macOS Keychain** (`com.cotaken.app.secrets`), and isolated AGY CLI profiles live locally under `~/Library/Application Support/Cotaken/`.
 
 <p align="center">
@@ -53,8 +53,8 @@ Track live quotas, reset countdowns, rotation state, and monthly renewals across
 
 Grab the signed installer matching your Mac from the [Releases](../../releases) page:
 
-- **Apple Silicon (M1 / M2 / M3 / M4):** `Cotaken-1.0.0-arm64.dmg`
-- **Intel Mac:** `Cotaken-1.0.0-amd64.dmg`
+- **Apple Silicon (M1 / M2 / M3 / M4):** `Cotaken-1.1.0-arm64.dmg`
+- **Intel Mac:** `Cotaken-1.1.0-amd64.dmg`
 
 Open the `.dmg`, drag **Cotaken.app** into **Applications**, and launch it.
 

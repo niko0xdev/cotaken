@@ -27,25 +27,26 @@ struct BillingSummaryView: View {
 
     var body: some View {
         let totals = store.monthlyTotals()
+        let rows = sortedAccounts
 
-        VStack(alignment: .leading, spacing: 8) {
-            VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text("MONTHLY SPEND")
                     .font(.system(size: 9, weight: .semibold))
-                    .foregroundStyle(palette.accentSkyText)
-                    .tracking(0.6)
+                    .foregroundStyle(palette.textTertiary)
+                    .tracking(0.7)
 
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     if totals.usd > 0 || totals.vnd == 0 {
                         Text(TimeFormatting.formatCurrency(totals.usd, currency: .usd))
-                            .font(.system(size: 24, weight: .bold, design: .monospaced))
+                            .font(.system(size: 26, weight: .bold, design: .monospaced))
                             .foregroundStyle(palette.textPrimary)
                     }
                     if totals.vnd > 0 {
                         Text(totals.usd > 0
                              ? "+ \(TimeFormatting.formatCurrency(totals.vnd, currency: .vnd))"
                              : TimeFormatting.formatCurrency(totals.vnd, currency: .vnd))
-                            .font(.system(size: totals.usd > 0 ? 15 : 24, weight: totals.usd > 0 ? .medium : .bold, design: .monospaced))
+                            .font(.system(size: totals.usd > 0 ? 15 : 26, weight: totals.usd > 0 ? .medium : .bold, design: .monospaced))
                             .foregroundStyle(totals.usd > 0 ? palette.textSecondary : palette.textPrimary)
                     }
                 }
@@ -58,22 +59,25 @@ struct BillingSummaryView: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 13)
             .background(
-                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(palette.bgSpendHero)
             )
-            .overlay(
-                RoundedRectangle(cornerRadius: 11, style: .continuous)
-                    .strokeBorder(palette.accentSky.opacity(0.30), lineWidth: 1)
-            )
 
-            VStack(spacing: 6) {
-                ForEach(sortedAccounts, id: \.0.id) { account, daysLeft in
+            VStack(spacing: 0) {
+                ForEach(Array(rows.enumerated()), id: \.element.0.id) { index, item in
                     BillingAccountRowView(
-                        account: account,
-                        daysLeft: daysLeft,
+                        account: item.0,
+                        daysLeft: item.1,
                         now: store.now,
-                        onConfigure: { onConfigure(account) }
+                        onConfigure: { onConfigure(item.0) }
                     )
+
+                    if index < rows.count - 1 {
+                        Rectangle()
+                            .fill(palette.borderSubtle)
+                            .frame(height: 1)
+                            .padding(.horizontal, 4)
+                    }
                 }
             }
         }
@@ -97,7 +101,7 @@ private struct BillingAccountRowView: View {
         Button(action: onConfigure) {
             HStack(spacing: 9) {
                 Circle()
-                    .fill(Color(hex: account.provider.accentHex))
+                    .fill(palette.providerAccent(for: account.provider))
                     .frame(width: 7, height: 7)
 
                 VStack(alignment: .leading, spacing: 2) {
@@ -143,24 +147,15 @@ private struct BillingAccountRowView: View {
 
                 Image(systemName: "chevron.right")
                     .font(.system(size: 8.5, weight: .semibold))
-                    .foregroundStyle(isHovered ? palette.textSecondary : palette.textTertiary.opacity(0.6))
+                    .foregroundStyle(isHovered ? palette.textSecondary : palette.textTertiary.opacity(0.45))
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 8)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 9)
             .background(
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(isHovered ? palette.bgCardElevated : palette.bgCard)
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(isHovered ? palette.bgCard : Color.clear)
             )
-            .overlay(
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .strokeBorder(
-                        isUrgent
-                            ? palette.statusWarningBar.opacity(isHovered ? 0.55 : 0.35)
-                            : (isHovered ? palette.borderStrong : palette.borderSubtle),
-                        lineWidth: 1
-                    )
-            )
-            .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         }
         .buttonStyle(.plain)
         .onHover { hovering in

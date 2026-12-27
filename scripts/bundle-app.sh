@@ -118,17 +118,17 @@ for (px, filename) in sizes {
     let bgPath = NSBezierPath(roundedRect: inset, xRadius: radius, yRadius: radius)
 
     let gradient = NSGradient(
-        starting: NSColor(calibratedRed: 0.11, green: 0.12, blue: 0.18, alpha: 1.0),
-        ending: NSColor(calibratedRed: 0.19, green: 0.22, blue: 0.34, alpha: 1.0)
+        starting: NSColor(calibratedRed: 0.08, green: 0.08, blue: 0.08, alpha: 1.0),
+        ending: NSColor(calibratedRed: 0.16, green: 0.16, blue: 0.16, alpha: 1.0)
     )
     gradient?.draw(in: bgPath, angle: -45)
 
     // Draw concentric gauge arc representing multi-provider quota monitor
     let center = NSPoint(x: rect.midX, y: rect.midY)
     let colors: [(NSColor, CGFloat, CGFloat, CGFloat)] = [
-        (NSColor(calibratedRed: 0.85, green: 0.47, blue: 0.34, alpha: 1.0), 0.30, 140, 20),   // Claude
-        (NSColor(calibratedRed: 0.06, green: 0.64, blue: 0.50, alpha: 1.0), 0.22, 160, -20),  // ChatGPT
-        (NSColor(calibratedRed: 0.26, green: 0.52, blue: 0.96, alpha: 1.0), 0.14, 180, -60)   // Gemini
+        (NSColor.white.withAlphaComponent(0.92), 0.30, 140, 20),                               // Primary
+        (NSColor(calibratedRed: 0.06, green: 0.64, blue: 0.50, alpha: 1.0), 0.22, 160, -20),  // Emerald
+        (NSColor.white.withAlphaComponent(0.45), 0.14, 180, -60)                               // Subtle
     ]
 
     for (color, ratio, startAngle, endAngle) in colors {

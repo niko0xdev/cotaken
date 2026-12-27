@@ -4,7 +4,7 @@ import CotakenCore
 struct QuotaProgressBar: View {
     @Environment(\.cotakenPalette) private var palette
     let usedPercent: Double
-    let accentColor: Color
+    var accentColor: Color? = nil
 
     private var barColor: Color {
         if usedPercent >= 90 {
@@ -12,7 +12,7 @@ struct QuotaProgressBar: View {
         } else if usedPercent >= 75 {
             return palette.statusWarningBar
         } else {
-            return accentColor
+            return palette.statusReadyDot
         }
     }
 

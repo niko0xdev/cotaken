@@ -10,7 +10,7 @@ struct ProviderGroupSectionView: View {
     let onAddAccount: () -> Void
 
     private var accent: Color {
-        Color(hex: provider.accentHex)
+        palette.providerAccent(for: provider)
     }
 
     private var isCollapsed: Bool {
@@ -20,38 +20,38 @@ struct ProviderGroupSectionView: View {
     var body: some View {
         let summary = store.availabilitySummary(for: provider)
 
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
                 Button {
                     withAnimation(.easeInOut(duration: 0.2)) {
                         store.toggleProviderCollapsed(provider)
                     }
                 } label: {
-                    HStack(spacing: 6) {
+                    HStack(spacing: 8) {
                         ZStack {
-                            RoundedRectangle(cornerRadius: 5, style: .continuous)
-                                .fill(accent.opacity(0.16))
+                            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                .fill(accent.opacity(palette.isDark ? 0.18 : 0.14))
                             Image(systemName: provider.sfSymbol)
-                                .font(.system(size: 10.5, weight: .semibold))
+                                .font(.system(size: 11, weight: .semibold))
                                 .foregroundStyle(accent)
                         }
-                        .frame(width: 20, height: 20)
+                        .frame(width: 22, height: 22)
 
                         Text(provider.displayName)
-                            .font(.system(size: 11.5, weight: .semibold))
+                            .font(.system(size: 12.5, weight: .bold))
                             .foregroundStyle(palette.textPrimary)
 
                         Text("\(summary.ready)/\(summary.total) ready")
-                            .font(.system(size: 8.5, weight: .semibold))
+                            .font(.system(size: 9, weight: .semibold))
                             .foregroundStyle(summary.ready > 0 ? palette.statusReady : palette.textSecondary)
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 1.5)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
                             .background(
-                                Capsule().fill((summary.ready > 0 ? palette.statusReadyDot : palette.textTertiary).opacity(0.15))
+                                Capsule().fill((summary.ready > 0 ? palette.statusReadyDot : palette.textTertiary).opacity(0.14))
                             )
 
                         Image(systemName: isCollapsed ? "chevron.right" : "chevron.down")
-                            .font(.system(size: 8, weight: .bold))
+                            .font(.system(size: 8.5, weight: .bold))
                             .foregroundStyle(palette.textTertiary)
                     }
                 }
@@ -74,9 +74,16 @@ struct ProviderGroupSectionView: View {
                     .font(.system(size: 9.5, design: .monospaced))
                     .foregroundStyle(palette.textSecondary)
                     .lineLimit(1)
+                    .padding(.top, 7)
             } else {
-                VStack(spacing: 6) {
-                    ForEach(accounts) { account in
+                Rectangle()
+                    .fill(palette.providerDivider(for: provider))
+                    .frame(height: 1)
+                    .padding(.top, 9)
+                    .padding(.bottom, 3)
+
+                VStack(spacing: 0) {
+                    ForEach(Array(accounts.enumerated()), id: \.element.id) { index, account in
                         AccountCardView(
                             account: account,
                             snapshot: store.snapshot(for: account),
@@ -93,18 +100,21 @@ struct ProviderGroupSectionView: View {
                             onQuickPercent: { pct in store.setManualUsedPercent(for: account.id, percent: pct) },
                             onLaunchAgyLogin: account.provider == .antigravity ? { store.launchAgyLoginInTerminal(for: account) } : nil
                         )
+
+                        if index < accounts.count - 1 {
+                            Rectangle()
+                                .fill(palette.providerDivider(for: provider))
+                                .frame(height: 1)
+                                .padding(.vertical, 2)
+                        }
                     }
                 }
             }
         }
-        .padding(8)
+        .padding(11)
         .background(
-            RoundedRectangle(cornerRadius: 11, style: .continuous)
-                .fill(palette.groupBackground(for: accent))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 11, style: .continuous)
-                .strokeBorder(accent.opacity(palette.isDark ? 0.28 : 0.25), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(palette.providerCardBackground(for: provider))
         )
     }
 }
@@ -133,7 +143,7 @@ struct AccountCardView: View {
     @State private var isTitleHovered = false
 
     private var accent: Color {
-        Color(hex: account.provider.accentHex)
+        palette.providerAccent(for: account.provider)
     }
 
     private var orderedWindows: [QuotaWindow] {
@@ -154,7 +164,7 @@ struct AccountCardView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: isCompactInGroup ? 5 : 6) {
+        VStack(alignment: .leading, spacing: isCompactInGroup ? 6 : 8) {
             headerRow
             bodyContent
 
@@ -162,40 +172,35 @@ struct AccountCardView: View {
                 quickSyncStrip
             }
         }
-        .padding(.horizontal, isCompactInGroup ? 9 : 10)
-        .padding(.vertical, isCompactInGroup ? 7 : 8)
-        .background(
-            RoundedRectangle(cornerRadius: isCompactInGroup ? 8 : 10, style: .continuous)
-                .fill(palette.bgCard)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: isCompactInGroup ? 8 : 10, style: .continuous)
-                .strokeBorder(
-                    isPinned ? accent.opacity(0.65) : (account.isActiveForRotation && isCompactInGroup ? accent.opacity(0.45) : palette.borderSubtle),
-                    lineWidth: isPinned ? 1.2 : 1
-                )
-        )
+        .padding(.vertical, isCompactInGroup ? 6 : 0)
+        .padding(isCompactInGroup ? 0 : 11)
+        .background {
+            if !isCompactInGroup {
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(palette.providerCardBackground(for: account.provider))
+            }
+        }
     }
 
     private var headerRow: some View {
-        HStack(spacing: 5) {
+        HStack(spacing: isCompactInGroup ? 6 : 8) {
             if !isCompactInGroup {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 5, style: .continuous)
-                        .fill(accent.opacity(0.16))
+                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .fill(accent.opacity(palette.isDark ? 0.18 : 0.14))
                     Image(systemName: account.provider.sfSymbol)
-                        .font(.system(size: 10.5, weight: .semibold))
+                        .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(accent)
                 }
-                .frame(width: 20, height: 20)
+                .frame(width: 22, height: 22)
             }
 
             HStack(spacing: 5) {
                 Button(action: onConfigure) {
                     Text(account.displayTitle)
-                        .font(.system(size: 11.5, weight: .semibold))
-                        .foregroundStyle(isTitleHovered ? accent : palette.textPrimary)
-                        .underline(isTitleHovered, color: accent.opacity(0.45))
+                        .font(.system(size: isCompactInGroup ? 11.5 : 12.5, weight: isCompactInGroup ? .semibold : .bold))
+                        .foregroundStyle(isTitleHovered ? palette.textSecondary : palette.textPrimary)
+                        .underline(isTitleHovered, color: palette.textTertiary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
@@ -213,7 +218,7 @@ struct AccountCardView: View {
                    !isCompactInGroup,
                    plan.caseInsensitiveCompare(account.displayTitle) != .orderedSame {
                     Text("· \(plan)")
-                        .font(.system(size: 9.5, weight: .regular))
+                        .font(.system(size: 9.5, weight: .medium))
                         .foregroundStyle(palette.textTertiary)
                         .lineLimit(1)
                 }
@@ -222,11 +227,11 @@ struct AccountCardView: View {
                     Button(action: onSetActive) {
                         Text(account.isActiveForRotation ? "Active" : "Use")
                             .font(.system(size: 8.5, weight: account.isActiveForRotation ? .semibold : .medium))
-                            .foregroundStyle(account.isActiveForRotation ? .white : palette.textTertiary)
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 1)
+                            .foregroundStyle(account.isActiveForRotation ? palette.onAccent : palette.textTertiary)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 1.5)
                             .background(
-                                Capsule().fill(account.isActiveForRotation ? accent : palette.bgPillInactive)
+                                Capsule().fill(account.isActiveForRotation ? palette.accent : palette.bgPillInactive)
                             )
                     }
                     .buttonStyle(.plain)
@@ -242,7 +247,7 @@ struct AccountCardView: View {
                 HoverIconButton(
                     systemName: "slider.horizontal.3",
                     fontSize: 10,
-                    color: showQuickSync ? accent : palette.textTertiary,
+                    color: showQuickSync ? palette.textPrimary : palette.textTertiary,
                     boxSize: 18,
                     helpText: "Quick sync % / timer"
                 ) {
@@ -255,7 +260,7 @@ struct AccountCardView: View {
             if !isCompactInGroup, let onAddAccount {
                 HoverIconButton(
                     systemName: "plus.circle",
-                    fontSize: 11,
+                    fontSize: 11.5,
                     color: palette.textSecondary,
                     boxSize: 18,
                     helpText: "Add \(account.provider.displayName) account",
@@ -266,7 +271,7 @@ struct AccountCardView: View {
             HoverIconButton(
                 systemName: isPinned ? "pin.fill" : "pin",
                 fontSize: 10,
-                color: isPinned ? accent : palette.textTertiary,
+                color: isPinned ? palette.textPrimary : palette.textTertiary,
                 boxSize: 18,
                 helpText: isPinned ? "Unpin from menu bar" : "Pin to menu bar",
                 action: onPin
@@ -275,7 +280,7 @@ struct AccountCardView: View {
             HoverIconButton(
                 systemName: "arrow.clockwise",
                 fontSize: 10,
-                color: palette.textSecondary,
+                color: palette.textTertiary,
                 boxSize: 18,
                 rotationDegrees: isRefreshingLocal ? 360 : 0,
                 animateRotation: isRefreshingLocal,
@@ -305,7 +310,7 @@ struct AccountCardView: View {
                     if worst.severity == .critical { return palette.statusCriticalBar }
                     if worst.severity == .warning { return palette.statusWarningBar }
                 }
-                return palette.accentSky
+                return palette.textSecondary
             case .needsSetup: return palette.textTertiary
             case .authExpired: return palette.statusWarningBar
             case .rateLimited: return palette.statusWarning
@@ -315,7 +320,7 @@ struct AccountCardView: View {
 
         return Circle()
             .fill(color)
-            .frame(width: 6, height: 6)
+            .frame(width: 5.5, height: 5.5)
             .help(snapshot.status.label)
             .accessibilityLabel("Status: \(snapshot.status.label)")
     }
@@ -346,13 +351,11 @@ struct AccountCardView: View {
                                      : "+\(hiddenWindows.count) more")
                             }
                         }
-                        .font(.system(size: 8.5, weight: .medium))
+                        .font(.system(size: 9, weight: .medium))
                         .foregroundStyle(palette.textTertiary)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(Capsule().fill(palette.bgPillInactive))
                     }
                     .buttonStyle(.plain)
+                    .padding(.top, 1)
                 }
 
                 if let msg = snapshot.statusMessage,
@@ -380,13 +383,10 @@ struct AccountCardView: View {
                         Button(action: onLaunchAgyLogin) {
                             Label("Sign in AGY", systemImage: "arrow.right.to.line.compact")
                                 .font(.system(size: 9.5, weight: .semibold))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 9)
+                                .foregroundStyle(palette.onAccent)
+                                .padding(.horizontal, 10)
                                 .padding(.vertical, 4)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 5, style: .continuous)
-                                        .fill(palette.accentSky)
-                                )
+                                .background(Capsule().fill(palette.accent))
                         }
                         .buttonStyle(.plain)
 
@@ -398,10 +398,7 @@ struct AccountCardView: View {
                                 .font(.system(size: 10))
                                 .foregroundStyle(palette.textSecondary)
                                 .frame(width: 24, height: 22)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 5, style: .continuous)
-                                        .fill(palette.bgPillInactive)
-                                )
+                                .background(Capsule().fill(palette.bgPillInactive))
                         }
                         .buttonStyle(.plain)
                         .help("Configure")
@@ -409,13 +406,10 @@ struct AccountCardView: View {
                         Button(action: onConfigure) {
                             Text("Configure")
                                 .font(.system(size: 9.5, weight: .semibold))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 9)
+                                .foregroundStyle(palette.onAccent)
+                                .padding(.horizontal, 10)
                                 .padding(.vertical, 4)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 5, style: .continuous)
-                                        .fill(accent)
-                                )
+                                .background(Capsule().fill(palette.accent))
                         }
                         .buttonStyle(.plain)
 
@@ -434,18 +428,15 @@ struct AccountCardView: View {
             Text(title)
                 .font(.system(size: 9.5, weight: .medium))
                 .foregroundStyle(palette.textPrimary)
-                .padding(.horizontal, 8)
+                .padding(.horizontal, 9)
                 .padding(.vertical, 4)
-                .background(
-                    RoundedRectangle(cornerRadius: 5, style: .continuous)
-                        .fill(palette.bgPillInactive)
-                )
+                .background(Capsule().fill(palette.bgPillInactive))
         }
         .buttonStyle(.plain)
     }
 
     private var quickSyncStrip: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 5) {
             Rectangle()
                 .fill(palette.borderSubtle)
                 .frame(height: 1)
@@ -460,13 +451,10 @@ struct AccountCardView: View {
                     }
                     .buttonStyle(.plain)
                     .font(.system(size: 9, weight: .medium, design: .monospaced))
-                    .foregroundStyle(isSelected ? .white : palette.textPrimary)
-                    .padding(.horizontal, 5.5)
+                    .foregroundStyle(isSelected ? palette.onAccent : palette.textPrimary)
+                    .padding(.horizontal, 6.5)
                     .padding(.vertical, 2.5)
-                    .background(
-                        RoundedRectangle(cornerRadius: 4, style: .continuous)
-                            .fill(isSelected ? accent : palette.bgPillInactive)
-                    )
+                    .background(Capsule().fill(isSelected ? palette.accent : palette.bgPillInactive))
                 }
                 Spacer()
                 compactActionChip("5h", action: onStart5hTimer)
@@ -494,7 +482,7 @@ struct AccountCardView: View {
             return window.usedPercent <= 0.1 ? "Ready" : window.label
         }()
 
-        return VStack(alignment: .leading, spacing: 3) {
+        return VStack(alignment: .leading, spacing: 3.5) {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(window.label)
                     .font(.system(size: 10.5, weight: .medium))
@@ -519,7 +507,7 @@ struct AccountCardView: View {
                     .lineLimit(1)
             }
 
-            QuotaProgressBar(usedPercent: window.usedPercent, accentColor: accent)
+            QuotaProgressBar(usedPercent: window.usedPercent)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(window.label), \(pctText), \(helpText)")

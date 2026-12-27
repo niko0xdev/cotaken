@@ -20,9 +20,9 @@ struct SettingsView: View {
                 HStack(spacing: 7) {
                     Image(systemName: "gauge.with.dots.needle.50percent")
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(palette.accentSky)
+                        .foregroundStyle(palette.accentText)
                     Text("Cotaken Settings")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(CotakenTypography.brandWordmark(size: 14))
                         .foregroundStyle(palette.textPrimary)
                 }
 
@@ -65,26 +65,24 @@ struct SettingsView: View {
 private struct SettingsCard<Content: View>: View {
     @Environment(\.cotakenPalette) private var palette
     let title: String
+    var showDividerAbove: Bool = false
     @ViewBuilder let content: Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
+            if showDividerAbove {
+                Rectangle()
+                    .fill(palette.borderSubtle)
+                    .frame(height: 1)
+                    .padding(.bottom, 8)
+            }
             Text(title.uppercased())
-                .font(.system(size: 10, weight: .semibold))
+                .font(.system(size: 9.5, weight: .semibold))
                 .foregroundStyle(palette.textTertiary)
-                .tracking(0.5)
+                .tracking(0.6)
             content
         }
-        .padding(13)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 11, style: .continuous)
-                .fill(palette.bgCard)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 11, style: .continuous)
-                .strokeBorder(palette.borderSubtle, lineWidth: 1)
-        )
     }
 }
 
@@ -109,10 +107,10 @@ private struct SettingsToggleRow: View {
             } label: {
                 ZStack(alignment: isOn ? .trailing : .leading) {
                     Capsule()
-                        .fill(isOn ? (tint ?? palette.accentSky) : (palette.isDark ? Color(hex: "#334155") : Color(hex: "#CBD5E1")))
+                        .fill(isOn ? (tint ?? palette.accent) : palette.switchOffTrack)
                         .frame(width: 34, height: 20)
                     Circle()
-                        .fill(Color.white)
+                        .fill(isOn ? palette.switchOnKnob : palette.switchOffKnob)
                         .frame(width: 16, height: 16)
                         .padding(2)
                         .shadow(color: Color.black.opacity(0.18), radius: 1.5, x: 0, y: 1)
@@ -147,7 +145,7 @@ private struct GeneralSettingsTab: View {
 
     var body: some View {
         ScrollView(.vertical, showsIndicators: false) {
-            VStack(spacing: 11) {
+            VStack(spacing: 18) {
                 SettingsCard(title: "Appearance") {
                     settingsRow("Theme") {
                         Picker("", selection: Binding(
@@ -167,7 +165,7 @@ private struct GeneralSettingsTab: View {
                     }
                 }
 
-                SettingsCard(title: "Menu Bar") {
+                SettingsCard(title: "Menu Bar", showDividerAbove: true) {
                     settingsRow("Display Mode") {
                         Picker("", selection: Binding(
                             get: { store.settings.menuBarDisplayMode },
@@ -238,7 +236,7 @@ private struct GeneralSettingsTab: View {
                     }
                 }
 
-                SettingsCard(title: "Refresh") {
+                SettingsCard(title: "Refresh", showDividerAbove: true) {
                     settingsRow("Polling Interval") {
                         Picker("", selection: Binding(
                             get: { store.settings.refreshIntervalSeconds },
@@ -256,7 +254,7 @@ private struct GeneralSettingsTab: View {
                     }
                 }
 
-                SettingsCard(title: "Notifications") {
+                SettingsCard(title: "Notifications", showDividerAbove: true) {
                     SettingsToggleRow(
                         title: "Enable macOS notifications",
                         isOn: Binding(
@@ -306,7 +304,7 @@ private struct GeneralSettingsTab: View {
                     }
                 }
 
-                SettingsCard(title: "System") {
+                SettingsCard(title: "System", showDividerAbove: true) {
                     SettingsToggleRow(
                         title: "Launch Cotaken at login",
                         isOn: Binding(
@@ -336,7 +334,7 @@ private struct GeneralSettingsTab: View {
                     .foregroundStyle(palette.textTertiary)
                     .padding(.top, 4)
             }
-            .padding(18)
+            .padding(24)
         }
         .onAppear {
             launchAtLogin = store.launchAtLoginEnabled
@@ -396,7 +394,7 @@ private struct AccountsSettingsTab: View {
                                 .padding(.trailing, 4)
 
                                 ForEach(accounts) { account in
-                                    sidebarRow(account: account, accent: Color(hex: provider.accentHex))
+                                    sidebarRow(account: account, accent: palette.providerAccent(for: provider))
                                 }
                             }
                         }
@@ -516,8 +514,8 @@ private struct AccountsSettingsTab: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 6)
             .background(
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(isSelected ? accent.opacity(0.20) : Color.clear)
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(isSelected ? palette.sidebarSelection : Color.clear)
             )
             .contentShape(Rectangle())
         }
@@ -545,7 +543,11 @@ private struct AccountDetailSettingsView: View {
     }
 
     private var accent: Color {
-        Color(hex: account.provider.accentHex)
+        palette.providerAccent(for: account.provider)
+    }
+
+    private var onAccent: Color {
+        palette.onProviderAccent(for: account.provider)
     }
 
     private var isAgyAutoMode: Bool {
@@ -554,8 +556,8 @@ private struct AccountDetailSettingsView: View {
 
     var body: some View {
         ScrollView(.vertical, showsIndicators: false) {
-            VStack(spacing: 11) {
-                // Card 1: Account
+            VStack(spacing: 18) {
+                // Section 1: Account
                 SettingsCard(title: "Account") {
                     labeledField("Display Name") {
                         styledTextField("e.g. AGY #1, Codex Work", text: binding(\.label))
@@ -588,8 +590,8 @@ private struct AccountDetailSettingsView: View {
                     )
                 }
 
-                // Card 2: Data Source & AGY CLI / Auth
-                SettingsCard(title: account.provider == .antigravity ? "Data Source & AGY CLI" : "Data Source & Auth") {
+                // Section 2: Data Source & AGY CLI / Auth
+                SettingsCard(title: account.provider == .antigravity ? "Data Source & AGY CLI" : "Data Source & Auth", showDividerAbove: true) {
                     labeledField("Quota Source") {
                         Picker("", selection: binding(\.authMode)) {
                             ForEach(AuthMode.allCases) { mode in
@@ -644,12 +646,8 @@ private struct AccountDetailSettingsView: View {
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 7)
                                 .background(
-                                    RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                        .fill(palette.bgInput)
-                                )
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                        .strokeBorder(palette.borderSubtle, lineWidth: 1)
+                                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                        .fill(palette.bgCard)
                                 )
                         }
 
@@ -660,13 +658,10 @@ private struct AccountDetailSettingsView: View {
                             } label: {
                                 Label("Sign in AGY (Terminal)", systemImage: "terminal")
                                     .font(.system(size: 11, weight: .semibold))
-                                    .foregroundStyle(.white)
-                                    .padding(.horizontal, 12)
+                                    .foregroundStyle(palette.onAccent)
+                                    .padding(.horizontal, 13)
                                     .padding(.vertical, 7)
-                                    .background(
-                                        RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                            .fill(palette.accentSky)
-                                    )
+                                    .background(Capsule().fill(palette.accent))
                             }
                             .buttonStyle(.plain)
                             .disabled(store.detectedAgyBinaryPath == nil)
@@ -708,8 +703,8 @@ private struct AccountDetailSettingsView: View {
                     }
                 }
 
-                // Card 3: Plan, Billing & Timers
-                SettingsCard(title: "Plan, Billing & Timers") {
+                // Section 3: Plan, Billing & Timers
+                SettingsCard(title: "Plan, Billing & Timers", showDividerAbove: true) {
                     HStack(spacing: 8) {
                         styledTextField("Plan name", text: binding(\.planName))
                             .frame(maxWidth: .infinity)
@@ -774,13 +769,10 @@ private struct AccountDetailSettingsView: View {
                             }
                             .buttonStyle(.plain)
                             .font(.system(size: 10, weight: .medium, design: .monospaced))
-                            .foregroundStyle(active ? .white : palette.textPrimary)
-                            .padding(.horizontal, 8)
+                            .foregroundStyle(active ? onAccent : palette.textPrimary)
+                            .padding(.horizontal, 8.5)
                             .padding(.vertical, 4)
-                            .background(
-                                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                    .fill(active ? accent.opacity(0.85) : palette.bgPillInactive)
-                            )
+                            .background(Capsule().fill(active ? accent : palette.bgPillInactive))
                         }
 
                         Spacer()
@@ -807,7 +799,7 @@ private struct AccountDetailSettingsView: View {
                     }
                 }
             }
-            .padding(18)
+            .padding(24)
         }
         .onAppear {
             let a = account
@@ -844,12 +836,12 @@ private struct AccountDetailSettingsView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
             .background(
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .fill(palette.bgInput)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .strokeBorder(palette.borderSubtle, lineWidth: 1)
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(palette.borderStrong.opacity(0.5), lineWidth: 1)
             )
             .onChange(of: credentialPathText) { _, newValue in
                 var updated = account
@@ -884,12 +876,12 @@ private struct AccountDetailSettingsView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
             .background(
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .fill(palette.bgInput)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .strokeBorder(palette.borderSubtle, lineWidth: 1)
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(palette.borderStrong.opacity(0.5), lineWidth: 1)
             )
 
             if account.provider == .chatgpt {
@@ -947,12 +939,12 @@ private struct AccountDetailSettingsView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
             .background(
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .fill(palette.bgInput)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .strokeBorder(palette.borderSubtle, lineWidth: 1)
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(palette.borderStrong.opacity(0.5), lineWidth: 1)
             )
     }
 
@@ -967,12 +959,9 @@ private struct AccountDetailSettingsView: View {
                     .font(.system(size: 11, weight: .medium))
             }
             .foregroundStyle(palette.textPrimary)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(palette.bgPillInactive)
-            )
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6.5)
+            .background(Capsule().fill(palette.bgPillInactive))
         }
         .buttonStyle(.plain)
     }
