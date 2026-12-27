@@ -60,3 +60,11 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
+
+# macOS & Local Build / Release Outputs
+.DS_Store
+build/
+dist/
+*.dmg
+*.swp
+.env
