@@ -145,6 +145,23 @@ swift "$TMP_ICON_DIR/gen_icon.swift" "$ICONSET_DIR"
 iconutil -c icns "$ICONSET_DIR" -o "$SHARED_ICON"
 rm -rf "$TMP_ICON_DIR"
 
+codesign_with_retry() {
+    local attempt=1
+    local max_attempts=3
+    while true; do
+        if codesign "$@"; then
+            return 0
+        fi
+        if [[ "$attempt" -ge "$max_attempts" ]]; then
+            echo "Error: codesign failed after $max_attempts attempts." >&2
+            return 1
+        fi
+        echo "    codesign attempt $attempt failed (likely transient timestamp hiccup); retrying in 2s..." >&2
+        sleep 2
+        attempt=$((attempt + 1))
+    done
+}
+
 build_dmg() {
     local swift_arch="$1"
     local dist_arch="$2"
@@ -186,7 +203,7 @@ build_dmg() {
     if [[ "$FORCE_ADHOC" == true ]]; then
         codesign --force --deep --sign - "$app_dir"
     else
-        codesign --force --deep --options runtime --timestamp --sign "$SIGN_IDENTITY" "$app_dir"
+        codesign_with_retry --force --deep --options runtime --timestamp --sign "$SIGN_IDENTITY" "$app_dir"
     fi
     codesign --verify --deep --strict --verbose=2 "$app_dir"
 
@@ -217,7 +234,7 @@ build_dmg() {
     if [[ "$FORCE_ADHOC" == true ]]; then
         codesign --force --sign - "$dmg_path"
     else
-        codesign --force --timestamp --sign "$SIGN_IDENTITY" "$dmg_path"
+        codesign_with_retry --force --timestamp --sign "$SIGN_IDENTITY" "$dmg_path"
     fi
     codesign --verify --verbose=2 "$dmg_path"
 
